@@ -19,6 +19,10 @@ def ping():
 
 
 def run_web():
+    """
+    Avvia un piccolo server Flask per Render.
+    Render richiede che il servizio apra una porta per considerarlo 'Live'.
+    """
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port)
 
@@ -51,6 +55,7 @@ def keep_alive():
 def start_bot():
     print("🤖 Bot Bitget avviato...")
     while True:
+        # Qui metti la tua logica di trading
         print("Esecuzione strategia trading...")
         time.sleep(30)
 
@@ -59,10 +64,10 @@ def start_bot():
 # AVVIO THREAD WEB + BOT
 # ==============================
 if __name__ == "__main__":
-    # Avvia il server web per Render
+    # Avvia il server web (necessario per Render)
     threading.Thread(target=run_web, daemon=True).start()
 
-    # Avvia il thread keep-alive
+    # Avvia il keep-alive (ping periodico)
     threading.Thread(target=keep_alive, daemon=True).start()
 
     # Avvia il bot principale
