@@ -13,47 +13,20 @@ app = Flask(__name__)
 def home():
     return "✅ Bot Bitget attivo e funzionante!"
 
-@app.route('/ping')
-def ping():
-    return "pong", 200
-
-
 def run_web():
     """
-    Avvia un piccolo server Flask per Render.
-    Render richiede che il servizio apra una porta per considerarlo 'Live'.
+    Avvia il server Flask sulla porta richiesta da Render.
     """
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
-
-
-# ==============================
-# FUNZIONE KEEP ALIVE (ANTI-SLEEP)
-# ==============================
-def keep_alive():
-    """
-    Mantiene attivo il servizio Render anche nel piano gratuito,
-    inviando un ping periodico all’URL pubblico.
-    """
-    url = os.getenv("RENDER_EXTERNAL_URL")
-    if not url:
-        print("⚠️ Nessun URL Render trovato, skip ping.")
-        return
-
-    while True:
-        try:
-            requests.get(url)
-            print(f"✅ Ping inviato a {url}")
-        except Exception as e:
-            print(f"❌ Ping fallito: {e}")
-        time.sleep(600)  # ogni 10 minuti
+    port = int(os.environ.get("PORT", 10000))  # default 10000 se PORT non esiste
+    print(f"🌐 Avvio server Flask sulla porta {port}")
+    app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
 
 
 # ==============================
 # LOGICA DEL BOT
 # ==============================
 def start_bot():
-    print("🤖 Bot Bitget avviato...")
+    print("🤖 Avvio bot Bitget...")
     while True:
         # Qui metti la tua logica di trading
         print("Esecuzione strategia trading...")
@@ -61,14 +34,27 @@ def start_bot():
 
 
 # ==============================
-# AVVIO THREAD WEB + BOT
+# KEEP ALIVE (PING AUTOMATICO)
+# ==============================
+def keep_alive():
+    url = os.getenv("RENDER_EXTERNAL_URL")
+    if not url:
+        print("⚠️ Nessun URL Render trovato, skip ping.")
+        return
+    while True:
+        try:
+            requests.get(url)
+            print(f"✅ Ping inviato a {url}")
+        except Exception as e:
+            print(f"❌ Ping fallito: {e}")
+        time.sleep(600)
+
+
+# ==============================
+# AVVIO COMPLETO
 # ==============================
 if __name__ == "__main__":
-    # Avvia il server web (necessario per Render)
-    threading.Thread(target=run_web, daemon=True).start()
-
-    # Avvia il keep-alive (ping periodico)
+    # Avvia Flask nel thread principale (necessario per Render)
+    threading.Thread(target=start_bot, daemon=True).start()
     threading.Thread(target=keep_alive, daemon=True).start()
-
-    # Avvia il bot principale
-    start_bot()
+    run_web()
