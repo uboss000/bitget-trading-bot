@@ -1,12 +1,12 @@
+# Core tools
 pip>=25.3
 setuptools>=70.0.0
 wheel>=0.43.0
-Flask==3.0.3
-pyTelegramBotAPI==4.16.1
-requests==2.31.0
-matplotlib==3.8.2
-apscheduler==3.10.4
+
+# Librerie principali
 bitget-python==1.0.4
-gunicorn==21.2.0
+matplotlib==3.8.2
 pandas==2.2.2
 numpy==1.26.4
+requests==2.31.0
+python-telegram-bot==20.7
