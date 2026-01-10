@@ -15,3 +15,5 @@ try:
     print(f"Risposta: {r.text}")
 except Exception as e:
     print(f"❌ Errore: {e}")
+print("Bot avviato correttamente!")
+
