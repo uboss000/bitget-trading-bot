@@ -1,48 +1,48 @@
-import requests
+import os
+import threading
 import time
-import traceback
+import requests
+from flask import Flask
 
-# === Funzione per inviare messaggi Telegram ===
-def send_telegram_message(text):
-    TELEGRAM_TOKEN = "8319559708:AAHTV0gH-q0trfg4fIhC162-MdJlevkfmkA"
-    TELEGRAM_CHAT_ID = "420000376"
-    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    payload = {"chat_id": TELEGRAM_CHAT_ID, "text": text}
+# === MINI SERVER FLASK PER RENDER ===
+app = Flask(__name__)
 
-    try:
-        r = requests.post(url, data=payload, timeout=10)
-        if r.status_code != 200:
-            print(f"⚠️ Errore Telegram: {r.text}")
-    except Exception as e:
-        print(f"❌ Errore invio Telegram: {e}")
+@app.route('/')
+def home():
+    return "✅ Bot attivo e funzionante su Render!"
 
+def run_flask():
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
 
-# === Avviso all'avvio del bot ===
-send_telegram_message("✅ Bot avviato con successo!")
+# Avvia Flask in un thread separato
+threading.Thread(target=run_flask).start()
 
-try:
-    # === Simulazione ciclo principale del bot ===
+# === AUTO-PING OGNI 10 MINUTI ===
+def keep_alive():
+    hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
+    if not hostname:
+        return
+    url = f"https://{hostname}"
     while True:
-        # Esempio: logica principale del bot di trading
-        print("Esecuzione ciclo trading...")
-        time.sleep(10)  # qui metti la tua logica reale
+        try:
+            requests.get(url, timeout=10)
+            print(f"[keep_alive] Ping a {url}")
+        except Exception as e:
+            print(f"[keep_alive] Errore ping: {e}")
+        time.sleep(600)  # ogni 10 minuti
 
-        # Esempio di notifica
-        # send_telegram_message("📈 Trade eseguito con profitto +1.2%")
+threading.Thread(target=keep_alive).start()
 
-except KeyboardInterrupt:
-    # Se l'utente ferma manualmente il bot (Ctrl + C)
-    send_telegram_message("🛑 Bot arrestato manualmente.")
-    print("Bot arrestato manualmente.")
+# === QUI PARTE IL TUO BOT ===
+def avvia_bot():
+    # --- Qui metti la logica del tuo bot di trading ---
+    print("✅ Bot avviato con successo!")
+    # Esempio di loop continuo
+    while True:
+        # Qui le tue funzioni di trading o analisi
+        time.sleep(5)
 
-except Exception as e:
-    # Se il bot si blocca per un errore imprevisto
-    error_trace = traceback.format_exc()
-    send_telegram_message(f"❌ Errore nel bot:\n{e}\n\n{error_trace}")
-    print("❌ Errore nel bot:")
-    print(error_trace)
-
-finally:
-    # Messaggio finale di chiusura
-    send_telegram_message("⚙️ Bot terminato.")
-    print("Bot terminato.")
+# Avvia il bot
+if __name__ == "__main__":
+    avvia_bot()
