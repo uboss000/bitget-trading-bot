@@ -1,49 +1,48 @@
-import os
-import asyncio
-from flask import Flask, request
-from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+import requests
+import time
+import traceback
 
-# ==========================
-# CONFIGURAZIONE BASE
-# ==========================
-TOKEN = os.getenv("BOT_TOKEN")
-APP_URL = "https://bitget-trading-bot-e1zk.onrender.com"
+# === Funzione per inviare messaggi Telegram ===
+def send_telegram_message(text):
+    TELEGRAM_TOKEN = "8319559708:AAHTV0gH-q0trfg4fIhC162-MdJlevkfmkA"
+    TELEGRAM_CHAT_ID = "420000376"
+    url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+    payload = {"chat_id": TELEGRAM_CHAT_ID, "text": text}
 
-app = Flask(__name__)
-application = Application.builder().token(TOKEN).build()
+    try:
+        r = requests.post(url, data=payload, timeout=10)
+        if r.status_code != 200:
+            print(f"⚠️ Errore Telegram: {r.text}")
+    except Exception as e:
+        print(f"❌ Errore invio Telegram: {e}")
 
-# ==========================
-# HANDLER TELEGRAM
-# ==========================
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("✅ Bot Bitget attivo e funzionante su Render!")
 
-application.add_handler(CommandHandler("start", start))
+# === Avviso all'avvio del bot ===
+send_telegram_message("✅ Bot avviato con successo!")
 
-# ==========================
-# ROUTE FLASK
-# ==========================
-@app.route(f"/{TOKEN}", methods=["POST"])
-def webhook():
-    update = Update.de_json(request.get_json(force=True), application.bot)
-    application.update_queue.put(update)
-    return "ok", 200
+try:
+    # === Simulazione ciclo principale del bot ===
+    while True:
+        # Esempio: logica principale del bot di trading
+        print("Esecuzione ciclo trading...")
+        time.sleep(10)  # qui metti la tua logica reale
 
-@app.route("/")
-def home():
-    return "🤖 Bot Bitget attivo su Render!", 200
+        # Esempio di notifica
+        # send_telegram_message("📈 Trade eseguito con profitto +1.2%")
 
-# ==========================
-# AVVIO SERVER + WEBHOOK
-# ==========================
-async def set_webhook():
-    webhook_url = f"{APP_URL}/{TOKEN}"
-    await application.bot.set_webhook(webhook_url)
-    print(f"✅ Webhook impostato su: {webhook_url}")
+except KeyboardInterrupt:
+    # Se l'utente ferma manualmente il bot (Ctrl + C)
+    send_telegram_message("🛑 Bot arrestato manualmente.")
+    print("Bot arrestato manualmente.")
 
-if __name__ == "__main__":
-    print("🤖 Avvio bot Bitget...")
-    asyncio.run(set_webhook())
-    print("🌐 Avvio server Flask sulla porta 10000")
-    app.run(host="0.0.0.0", port=10000)
+except Exception as e:
+    # Se il bot si blocca per un errore imprevisto
+    error_trace = traceback.format_exc()
+    send_telegram_message(f"❌ Errore nel bot:\n{e}\n\n{error_trace}")
+    print("❌ Errore nel bot:")
+    print(error_trace)
+
+finally:
+    # Messaggio finale di chiusura
+    send_telegram_message("⚙️ Bot terminato.")
+    print("Bot terminato.")
