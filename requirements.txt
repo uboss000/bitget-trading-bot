@@ -1,11 +1,12 @@
-pip==25.1.1
-setuptools==68.2.2
-wheel==0.41.2
+pip>=25.1.1
+setuptools>=68.2.2
+wheel>=0.41.2
 
+requests==2.31.0
 bitget-python==1.0.4
 python-telegram-bot==20.7
-requests==2.31.0
 pandas==2.2.2
 numpy==1.26.4
 matplotlib==3.8.2
+
 
