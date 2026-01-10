@@ -3,6 +3,6 @@ pyTelegramBotAPI==4.16.1
 requests==2.31.0
 matplotlib==3.8.2
 apscheduler==3.10.4
-bitget-python==1.0.8
+bitget-python==1.0.4
 gunicorn==21.2.0
 
