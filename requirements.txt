@@ -1,1 +1,0 @@
-pip==24.3.1setuptools>=68.2.2wheel>=0.41.2requests==2.31.0python-telegram-bot==20.7pandas==2.2.2numpy==1.26.4matplotlib==3.8.2
