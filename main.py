@@ -1,48 +1,45 @@
-import os
-import threading
-import time
-import requests
+# === main.py ===
 from flask import Flask
+import threading
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 
-# === MINI SERVER FLASK PER RENDER ===
-app = Flask(__name__)
+# ==============================
+# 🔧 CONFIGURAZIONE
+# ==============================
+TOKEN = "8319559708:AAHTV0gH-q0trfg4fIhC162-MdJlevkfmkA"  # <-- inserisci qui il tuo token Telegram
+PORT = 10000  # Porta usata da Render per Flask
 
-@app.route('/')
+# ==============================
+# 🌐 FLASK SERVER (keep-alive)
+# ==============================
+app_flask = Flask(__name__)
+
+@app_flask.route('/')
 def home():
     return "✅ Bot attivo e funzionante su Render!"
 
 def run_flask():
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port)
+    app_flask.run(host="0.0.0.0", port=PORT)
 
-# Avvia Flask in un thread separato
-threading.Thread(target=run_flask).start()
+# ==============================
+# 🤖 TELEGRAM BOT
+# ==============================
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Ciao! 🤖 Il bot è online e pronto all’uso ✅")
 
-# === AUTO-PING OGNI 10 MINUTI ===
-def keep_alive():
-    hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")
-    if not hostname:
-        return
-    url = f"https://{hostname}"
-    while True:
-        try:
-            requests.get(url, timeout=10)
-            print(f"[keep_alive] Ping a {url}")
-        except Exception as e:
-            print(f"[keep_alive] Errore ping: {e}")
-        time.sleep(600)  # ogni 10 minuti
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Ecco i comandi disponibili:\n/start - Avvia il bot\n/help - Mostra questo messaggio")
 
-threading.Thread(target=keep_alive).start()
+def run_bot():
+    application = ApplicationBuilder().token(TOKEN).build()
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("help", help_command))
+    application.run_polling()
 
-# === QUI PARTE IL TUO BOT ===
-def avvia_bot():
-    # --- Qui metti la logica del tuo bot di trading ---
-    print("✅ Bot avviato con successo!")
-    # Esempio di loop continuo
-    while True:
-        # Qui le tue funzioni di trading o analisi
-        time.sleep(5)
-
-# Avvia il bot
+# ==============================
+# 🚀 AVVIO
+# ==============================
 if __name__ == "__main__":
-    avvia_bot()
+    threading.Thread(target=run_flask).start()  # Avvia Flask in background
+    run_bot()  # Avvia il bot Telegram in polling
